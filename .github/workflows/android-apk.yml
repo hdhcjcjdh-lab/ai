@@ -1,5 +1,5 @@
 
-name: Build FOLE AI APK
+name: Build FOLE AI 2.9.15 APK
 
 on:
   workflow_dispatch:
@@ -10,21 +10,21 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 45
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Java 17
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Extract FOLE AI project
+      - name: Extract source
         run: |
           mkdir source
-          unzip -q FOLE_AI_2.7.0_GitHub_Actions.zip -d source
+          unzip -q FOLE_AI_2.9.15_GitHub_Actions_Fix.zip -d source
           test -f source/FOLE_AI_Android/app/build.gradle
 
       - name: Set up Gradle
@@ -35,10 +35,11 @@ jobs:
       - name: Build APK
         run: |
           cd source/FOLE_AI_Android
-          gradle assembleDebug
+          gradle --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: FOLE-AI-2.7.0-debug-apk
+          name: FOLE-AI-2.9.15-debug-apk
           path: source/FOLE_AI_Android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
